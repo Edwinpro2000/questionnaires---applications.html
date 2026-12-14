@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionarios para postularse</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f0f0f0;margin:0;padding:16px;color:#202124}
+.wrap{max-width:720px;margin:0 auto}
+.header{background:#fff;border-radius:12px;padding:20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.header h1{margin:0 0 6px;font-size:24px}
+.header p{margin:0;color:#5f6368}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tab{border:1px solid #dadce0;background:#fff;padding:10px 16px;border-radius:999px;cursor:pointer;font-size:15px}
+.tab.active{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.card h2{margin:0 0 14px;font-size:20px}
+label{display:block;font-size:14px;margin:14px 0 6px;color:#202124}
+input,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #dadce0;border-radius:8px;font-size:15px;font-family:inherit}
+textarea{min-height:70px;resize:vertical}
+.btn{background:#1a73e8;color:#fff;border:none;padding:14px 24px;border-radius:999px;font-size:16px;cursor:pointer;width:100%;margin-top:16px}
+.btn2{background:#fff;color:#1a73e8;border:1px solid #dadce0;padding:10px 16px;border-radius:999px;cursor:pointer;margin-top:10px}
+.msg{background:#e6f4ea;border-radius:8px;padding:12px;margin-top:12px;display:none}
+.admin-note{background:#fef7e0;border-radius:8px;padding:12px;font-size:13px;color:#5f6368;margin-bottom:12px}
+.postu{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.postu h3{margin:0 0 8px}
+.postu p{margin:6px 0;font-size:14px;white-space:pre-wrap}
+.small{font-size:12px;color:#5f6368}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="formView">
+<div class="header"><h1>Cuestionarios para postularse</h1><p>Elige tu rol, responde y dale a Enviar respuestas.</p></div>
+<div class="tabs">
+<button class="tab active" data-role="Mod" onclick="showRole('Mod',this)">Mod</button>
+<button class="tab" data-role="Dev" onclick="showRole('Dev',this)">Dev</button>
+<button class="tab" data-role="Admin" onclick="showRole('Admin',this)">Admin</button>
+<button class="tab" data-role="Spritero" onclick="showRole('Spritero',this)">Spritero</button>
+</div>
+<div id="forms"></div>
+</div>
+
+<div id="adminView" style="display:none">
+<div class="header"><h1>Postulaciones</h1><p>Estas son las postulaciones guardadas en este navegador.</p></div>
+<div class="admin-note">Esta vista no es privada. Cualquiera con el link que termina en #admin la puede ver. En GitHub Pages cada persona solo ve las que se guardaron en su propio celular o computadora.</div>
+<button class="btn2" onclick="location.hash='';location.reload()">Ver formulario</button>
+<button class="btn2" onclick="clearAll()">Borrar todo</button>
+<div id="list" style="margin-top:12px"></div>
+</div>
+</div>
+
+<script>
+const data = {
+Mod: ["Usuario de Discord:","Edad:","¿En qué horario sueles estar activo?","¿Por qué quieres ser mod?","¿Has sido mod antes? ¿Dónde y qué hacías?","¿Qué harías si dos miembros se están peleando en el chat?","¿Qué harías si alguien spamea o insulta a otro?","¿Cuánto tiempo le puedes dedicar al servidor por semana?","¿Leíste las reglas del servidor? ¿Cuál crees que es la más importante?"],
+Dev: ["Usuario de Discord:","Edad:","¿Qué sabes programar? Ejemplo: GDScript, Python, C#","¿Qué has hecho antes? Describe un proyecto que hayas hecho","¿Qué parte te gustaría hacer en Galaxy Maker? Jugador, enemigos, menús, niveles","¿Sabes usar GitHub o trabajar con otros en un mismo proyecto?","¿Cómo resuelves un error cuando algo no funciona en el juego?","¿Tienes alguna idea que quieras agregar al juego?","¿Cuánto tiempo le puedes dedicar por semana?","¿Leíste las reglas del servidor?"],
+Admin: ["Usuario de Discord:","Edad:","¿Por qué quieres ser admin y no mod?","¿Has administrado un servidor antes? ¿Cuántos miembros tenía?","¿Sabes configurar canales, roles y permisos?","¿Qué harías si un mod abusa de su rol?","¿Cómo organizarías un anuncio o un evento?","¿Cuánto tiempo le puedes dedicar por semana?","¿Leíste las reglas del servidor?"],
+Spritero: ["Usuario de Discord:","Edad:","¿En qué horario sueles estar activo?","¿Qué programa usas para hacer sprites?","¿Cuánto tiempo llevas haciendo sprites?","¿Qué estilo haces? Ejemplo: pixel art 16x16, 32x32, estilo Mario","¿Qué tipo de sprites sabes hacer? Personajes, enemigos, bloques, monedas, power-ups, tiles, fondos","¿Qué animaciones sabes hacer? Idle, caminar, saltar, morir, golpe","¿Sabes hacer spritesheets ordenadas y limpias?","¿Sabes hacer sprites originales sin copiar de otros juegos?","¿Puedes seguir la paleta y el estilo que ya tiene Galaxy Maker?","¿Cómo harías un enemigo nuevo de 32x32? Describe tus pasos","¿Qué te gustaría hacer en el juego? Jugador, enemigos, mundos, objetos","¿Cuánto tiempo le puedes dedicar por semana?","¿Leíste las reglas del servidor?"]
+};
+let current = 'Mod';
+function showRole(role, btn){
+  current = role;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  renderForm();
+}
+function renderForm(){
+  const qs = data[current];
+  let h = '<div class="card"><h2>Cuestionario para '+current+'</h2><form onsubmit="sendForm(event)">';
+  qs.forEach((q,i)=>{
+    if(i<2){ h += '<label>'+(i+1)+'. '+q+'</label><input required id="q'+i+'">'; }
+    else { h += '<label>'+(i+1)+'. '+q+'</label><textarea required id="q'+i+'"></textarea>'; }
+  });
+  h += '<button class="btn" type="submit">Enviar respuestas</button><div class="msg" id="msg">Respuestas guardadas. Ahora dale a Copiar y pégalo en #postulaciones en Discord.</div><button type="button" class="btn2" onclick="copyText()" style="width:100%">Copiar mis respuestas</button></form></div>';
+  document.getElementById('forms').innerHTML = h;
+  window._lastText = '';
+}
+function sendForm(e){
+  e.preventDefault();
+  const qs = data[current];
+  let answers = [];
+  qs.forEach((q,i)=>{ answers.push(q + ' ' + document.getElementById('q'+i).value); });
+  const item = {rol: current, fecha: new Date().toLocaleString(), respuestas: answers};
+  let arr = JSON.parse(localStorage.getItem('postulaciones')||'[]');
+  arr.push(item);
+  localStorage.setItem('postulaciones', JSON.stringify(arr));
+  let txt = 'Postulación para ' + current + '\nFecha: ' + item.fecha + '\n\n' + answers.join('\n\n');
+  window._lastText = txt;
+  document.getElementById('msg').style.display='block';
+  e.target.reset();
+}
+function copyText(){
+  if(!window._lastText){ alert('Primero dale a Enviar respuestas'); return; }
+  navigator.clipboard.writeText(window._lastText).then(()=>alert('Copiado, ahora pégalo en Discord'));
+}
+function renderAdmin(){
+  let arr = JSON.parse(localStorage.getItem('postulaciones')||'[]');
+  let box = document.getElementById('list');
+  if(arr.length===0){ box.innerHTML='<div class="card"><p>Todavía no hay postulaciones en este navegador.</p></div>'; return; }
+  box.innerHTML = arr.map((p,idx)=>{
+    return '<div class="postu"><h3>'+p.rol+' - '+p.fecha+'</h3>' + p.respuestas.map(r=>'<p>'+escapeHtml(r)+'</p>').join('') + '<button class="btn2" onclick="delOne('+idx+')">Borrar esta</button></div>';
+  }).join('');
+}
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function delOne(i){ let a=JSON.parse(localStorage.getItem('postulaciones')||'[]'); a.splice(i,1); localStorage.setItem('postulaciones', JSON.stringify(a)); renderAdmin(); }
+function clearAll(){ if(confirm('¿Borrar todas las postulaciones?')){ localStorage.removeItem('postulaciones'); renderAdmin(); } }
+if(location.hash==='#admin'){
+  document.getElementById('formView').style.display='none';
+  document.getElementById('adminView').style.display='block';
+  renderAdmin();
+} else {
+  renderForm();
+}
+</script>
+</body>
+</html>
