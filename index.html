@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionarios para postularse</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f0f0f0;margin:0;padding:16px;color:#202124}
+.wrap{max-width:720px;margin:0 auto}
+.header{background:#fff;border-radius:12px;padding:20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.header h1{margin:0 0 6px;font-size:24px}
+.header p{margin:0;color:#5f6368}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tab{border:1px solid #dadce0;background:#fff;padding:10px 16px;border-radius:999px;cursor:pointer;font-size:15px}
+.tab.active{background:#1a73e8;color:#fff;border-color:#1a73e8}
+.card{background:#fff;border-radius:12px;padding:20px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.card h2{margin:0 0 14px;font-size:20px}
+label{display:block;font-size:14px;margin:14px 0 6px}
+input,textarea{width:100%;box-sizing:border-box;padding:12px;border:1px solid #dadce0;border-radius:8px;font-size:15px;font-family:inherit}
+textarea{min-height:70px;resize:vertical}
+.btn{background:#1a73e8;color:#fff;border:none;padding:14px 24px;border-radius:999px;font-size:16px;cursor:pointer;width:100%;margin-top:16px}
+.btn2{background:#fff;color:#1a73e8;border:1px solid #dadce0;padding:10px 16px;border-radius:999px;cursor:pointer;margin-top:10px}
+.msg{background:#fff3cd;border:2px solid #f9ab00;border-radius:8px;padding:12px;margin-top:12px;display:none;font-weight:bold}
+.codebox{background:#e8f0fe;border-radius:8px;padding:12px;margin-top:12px;display:none}
+.codebox textarea{background:#fff;min-height:100px;font-size:12px;word-break:break-all}
+.admin-note{background:#fef7e0;border-radius:8px;padding:12px;font-size:13px;color:#5f6368;margin-bottom:12px}
+.postu{background:#fff;border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.postu h3{margin:0 0 8px}
+.postu p{margin:6px 0;font-size:14px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div id="formView">
+<div class="header"><h1>Cuestionarios para postularse</h1><p>Elige tu rol, responde y dale a Enviar respuestas. Te va a dar un código, ese código se lo mandas al admin.</p></div>
+<div class="tabs">
+<button class="tab active" onclick="showRole('Mod',this)">Mod</button>
+<button class="tab" onclick="showRole('Dev',this)">Dev</button>
+<button class="tab" onclick="showRole('Admin',this)">Admin</button>
+<button class="tab" onclick="showRole('Spritero',this)">Spritero</button>
+</div>
+<div id="forms"></div>
+</div>
+
+<div id="adminView" style="display:none">
+<div class="header"><h1>Postulaciones</h1><p>Pega el código que te mandó la persona y dale a Ver postulación.</p></div>
+<div class="admin-note">Esta vista no es privada. Cualquiera con el link que termina en #admin la puede ver.</div>
+<div class="card"><h2>Ver por código</h2><label>Pega el código aquí:</label><textarea id="codeInput" placeholder="Pega aquí el código"></textarea><button class="btn" onclick="decodeAndShow()">Ver postulación</button><div id="decoded"></div></div>
+<button class="btn2" onclick="location.hash='';location.reload()">Ver formulario</button>
+<button class="btn2" onclick="clearAll()">Borrar todo</button>
+<div id="list" style="margin-top:12px"></div>
+</div>
+</div>
+
+<script>
+const data = {
+Mod: ["Usuario de Discord:","Edad:","¿En qué horario sueles estar activo?","¿Por qué quieres ser mod?","¿Has sido mod antes? ¿Dónde y qué hacías?","¿Qué harías si dos miembros se están peleando en el chat?","¿Qué harías si alguien spamea o insulta a otro?","¿Cuánto tiempo le puedes dedicar al servidor por semana?","¿Leíste las reglas del servidor? ¿Cuál crees que es la más importante?"],
+Dev: ["Usuario de Discord:","Edad:","¿Qué sabes programar? Ejemplo: GDScript, Python, C#","¿Qué has hecho antes? Describe un proyecto que hayas hecho","¿Qué parte te gustaría hacer en Galaxy Maker? Jugador, enemigos, menús, niveles","¿Sabes usar GitHub o trabajar con otros en un mismo proyecto?","¿Cómo resuelves un error cuando algo no funciona en el juego?","¿Tienes alguna idea que quieras agregar al juego?","¿Cuánto tiempo le puedes dedicar por semana?","¿Leíste las reglas del servidor?"],
+Admin: ["Usuario de Discord:","Edad:","¿Por qué quieres ser admin y no mod?","¿Has administrado un servidor antes? ¿Cuántos miembros tenía?","¿Sabes configurar canales, roles y permisos?","¿Qué harías si un mod abusa de su rol?","¿Cómo organizarías un anuncio o un evento?","¿Cuánto tiempo le puedes dedicar por semana?","¿Leíste las reglas del servidor?"],
+Spritero: ["Usuario de Discord:","Edad:","¿En qué horario sueles estar activo?","¿Qué programa usas para hacer sprites?","¿Cuánto tiempo llevas haciendo sprites?","¿Qué estilo haces? Ejemplo: pixel art 16x16, 32x32, estilo Mario","¿Qué tipo de sprites sabes hacer? Personajes, enemigos, bloques, monedas, power-ups, tiles, fondos","¿Qué animaciones sabes hacer? Idle, caminar, saltar, morir, golpe","¿Sabes hacer spritesheets ordenadas y limpias?","¿Sabes hacer sprites originales sin copiar de otros juegos?","¿Puedes seguir la paleta y el estilo que ya tiene Galaxy Maker?","¿Cómo harías un enemigo nuevo de 32x32? Describe tus pasos","¿Qué te gustaría hacer en el juego? Jugador, enemigos, mundos, objetos","¿Cuánto tiempo le puedes dedicar por semana?","¿Leíste las reglas del servidor?"]
+};
+let current='Mod';
+function showRole(role,btn){ current=role; document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active')); if(btn) btn.classList.add('active'); renderForm(); }
+function renderForm(){
+  const qs=data[current];
+  let h='<div class="card"><h2>Cuestionario para '+current+'</h2><form onsubmit="event.preventDefault()">';
+  qs.forEach((q,i)=>{ if(i<2) h+='<label>'+(i+1)+'. '+q+'</label><input required id="q'+i+'">'; else h+='<label>'+(i+1)+'. '+q+'</label><textarea required id="q'+i+'"></textarea>'; });
+  h+='<button class="btn" type="button" onclick="sendForm()">Enviar respuestas</button><div class="msg" id="msg">¡Listo! Abajo te salió tu código. Cópialo y mándaselo al admin.</div><div class="codebox" id="codeBox"><label>Tu código:</label><textarea readonly id="codeOut" onclick="this.select()" style="user-select:text;-webkit-user-select:text"></textarea><p style="font-size:13px;color:#5f6368">Si el botón no te copia, mantén presionado el código de arriba y dale a Copiar.</p><button type="button" class="btn" onclick="copyCode()">Copiar código</button><p> Mándale este código al admin por Discord. </p></div></form></div>';
+  document.getElementById('forms').innerHTML=h;
+  window._lastCode='';
+}
+const roles=Object.keys(data);
+function makeCode(item){
+  const qs=data[item.rol];
+  const corto=[roles.indexOf(item.rol), item.fecha].concat(item.respuestas.map((r,i)=>r.slice(qs[i].length+1)));
+  return btoa(unescape(encodeURIComponent(JSON.stringify(corto)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function readCode(code){
+  try{
+    const b=code.replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');
+    const d=JSON.parse(decodeURIComponent(escape(atob(b))));
+    if(!Array.isArray(d)) return d;
+    const rol=roles[d[0]];
+    return {rol:rol, fecha:d[1], respuestas:data[rol].map((q,i)=>q+' '+(d[i+2]||''))};
+  }catch(e){ alert('Ese código no es válido, pídele que te lo mande de nuevo'); return null; }
+}
+function sendForm(){
+  const qs=data[current];
+  for(let i=0;i<qs.length;i++){ const c=document.getElementById('q'+i); if(!c.value.trim()){ alert('Te falta responder la pregunta '+(i+1)); c.focus(); return; } }
+  let answers=[]; qs.forEach((q,i)=>{ answers.push(q+' '+document.getElementById('q'+i).value); });
+  const item={rol:current, fecha:new Date().toLocaleString(), respuestas:answers};
+  try{ let arr=JSON.parse(localStorage.getItem('postulaciones')||'[]'); arr.push(item); localStorage.setItem('postulaciones', JSON.stringify(arr)); }catch(err){}
+  const code=makeCode(item); window._lastCode=code;
+  document.querySelector('#forms form').reset();
+  document.getElementById('msg').style.display='block';
+  document.getElementById('codeBox').style.display='block';
+  document.getElementById('codeOut').value=code;
+}
+function copyCode(){ if(!window._lastCode){ alert('Primero dale a Enviar respuestas'); return; } const ta=document.getElementById('codeOut'); ta.focus(); ta.select(); ta.setSelectionRange(0,999999); try{ navigator.clipboard.writeText(window._lastCode).then(()=>alert('Código copiado, mándaselo al admin')).catch(()=>{ try{ document.execCommand('copy'); alert('Código copiado, mándaselo al admin'); }catch(e){ alert('No se pudo copiar solo, mantén presionado el código y dale a Copiar'); } }); }catch(e){ try{ document.execCommand('copy'); alert('Código copiado'); }catch(e2){ alert('Mantén presionado el código y dale a Copiar'); } } }
+function decodeAndShow(){
+  const code=document.getElementById('codeInput').value;
+  if(!code){ alert('Pega primero el código'); return; }
+  const item=readCode(code); if(!item) return;
+  let html='<div class="postu"><h3>'+escapeHtml(String(item.rol))+' - '+escapeHtml(String(item.fecha))+'</h3>'+item.respuestas.map(r=>'<p>'+escapeHtml(r)+'</p>').join('')+'</div>';
+  document.getElementById('decoded').innerHTML=html;
+  let arr=JSON.parse(localStorage.getItem('postulaciones')||'[]'); if(!arr.some(p=>JSON.stringify(p)===JSON.stringify(item))){ arr.push(item); localStorage.setItem('postulaciones', JSON.stringify(arr)); } renderAdmin();
+}
+function escapeHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function renderAdmin(){
+  let arr=JSON.parse(localStorage.getItem('postulaciones')||'[]');
+  let box=document.getElementById('list');
+  if(arr.length===0){ box.innerHTML='<div class="card"><p>Todavía no hay postulaciones en este navegador.</p></div>'; return; }
+  box.innerHTML='<h3>Guardadas en este navegador:</h3>'+arr.map((p,idx)=>'<div class="postu"><h3>'+escapeHtml(String(p.rol))+' - '+escapeHtml(String(p.fecha))+'</h3>'+p.respuestas.map(r=>'<p>'+escapeHtml(r)+'</p>').join('')+'<button class="btn2" onclick="delOne('+idx+')">Borrar esta</button></div>').join('');
+}
+function delOne(i){ let a=JSON.parse(localStorage.getItem('postulaciones')||'[]'); a.splice(i,1); localStorage.setItem('postulaciones', JSON.stringify(a)); renderAdmin(); }
+function clearAll(){ if(confirm('¿Borrar todas?')){ localStorage.removeItem('postulaciones'); renderAdmin(); } }
+window.addEventListener('hashchange',()=>location.reload());
+if(location.hash==='#admin'){ document.getElementById('formView').style.display='none'; document.getElementById('adminView').style.display='block'; renderAdmin(); } else { renderForm(); }
+</script>
+</body>
+</html>
